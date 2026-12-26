@@ -1,0 +1,57 @@
+
+# IntelliJ IDEA
+.idea/
+**/.idea/
+*.iml
+*.iws
+*.ipr
+
+# Java / Maven
+**/target/
+
+# Node / Frontend
+**/node_modules/
+**/dist/
+**/dist-ssr/
+**/coverage/
+*.tsbuildinfo
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.production.example
+*.local
+
+# Local tools
+.claude/
+.postman/
+
+# Postman collections (temporarily excluded until sanitized)
+postman/
+
+# Backups and temporary files
+*-bkp/
+*.bak
+*.old
+*.tmp
+*.orig
+
+# Logs and cookies
+*.log
+*.cookies
+
+# Certificates and private keys
+*.key
+*.pem
+*.p12
+*.jks
+*.pfx
+
+# IDE and local files
+HELP.md
+.DS_Store
+Thumbs.db
+
+# Material pessoal de estudos
+docs/estudos/

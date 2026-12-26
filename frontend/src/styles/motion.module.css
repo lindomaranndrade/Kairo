@@ -1,0 +1,18 @@
+/* Entrada escalonada: defina --i no elemento (ver lib/motion.ts). */
+.reveal {
+  animation: reveal 720ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 80ms);
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}

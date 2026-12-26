@@ -1,0 +1,46 @@
+.spinner {
+  flex-shrink: 0;
+  animation: spin 900ms linear infinite;
+}
+
+.track {
+  stroke: currentColor;
+  opacity: 0.22;
+}
+
+.arc {
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-dasharray: 28 100;
+  transform-origin: center;
+  animation: dash 1.4s var(--ease-in-out) infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes dash {
+  0% {
+    stroke-dasharray: 8 100;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 45 100;
+    stroke-dashoffset: -20;
+  }
+  100% {
+    stroke-dasharray: 8 100;
+    stroke-dashoffset: -100;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  .arc {
+    animation-duration: 1.6s !important;
+    animation-iteration-count: infinite !important;
+  }
+}

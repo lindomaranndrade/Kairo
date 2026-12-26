@@ -1,0 +1,45 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.mark {
+  flex-shrink: 0;
+  border-radius: 9px;
+  box-shadow:
+    0 1px 2px rgb(6 27 25 / 0.2),
+    0 4px 12px -4px rgb(18 82 74 / 0.45);
+}
+
+.markBg {
+  fill: var(--brand-700);
+}
+
+.stem {
+  stroke: var(--gray-0);
+}
+
+.chevron {
+  stroke: var(--accent-400);
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.default .wordmark {
+  color: var(--gray-900);
+}
+
+.inverse .wordmark {
+  color: var(--gray-0);
+}
+
+.inverse .mark {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
+}

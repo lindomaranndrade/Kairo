@@ -1,0 +1,87 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.box {
+  position: relative;
+  display: inline-grid;
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.input {
+  position: absolute;
+  inset: -6px; /* área de toque maior sem alterar o visual */
+  z-index: 1;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.indicator {
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--color-border-control);
+  border-radius: 5px;
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-xs);
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.check {
+  width: 0.75rem;
+  height: 0.75rem;
+  stroke: var(--gray-0);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 260ms var(--ease-out) 40ms;
+}
+
+.root:hover .input:not(:checked, :disabled) + .indicator {
+  border-color: var(--color-border-control-hover);
+}
+
+.input:active:not(:disabled) + .indicator {
+  transform: scale(0.92);
+}
+
+.input:checked + .indicator {
+  background-color: var(--brand-600);
+  border-color: var(--brand-600);
+}
+
+.input:checked + .indicator .check {
+  stroke-dashoffset: 0;
+}
+
+.input:focus-visible + .indicator {
+  box-shadow: 0 0 0 4px var(--color-focus-ring);
+  border-color: var(--brand-500);
+}
+
+.input:disabled + .indicator {
+  opacity: 0.55;
+}
+
+.root:has(.input:disabled) {
+  cursor: not-allowed;
+}
+
+.label {
+  font-size: var(--text-md);
+  line-height: 1.25rem;
+  color: var(--gray-700);
+}

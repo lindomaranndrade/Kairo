@@ -219,4 +219,25 @@ public class UsuarioServiceTest {
         assertEquals("Maria", usuarioResponseDTOList.get(1).getNome());
     }
 
+    @Test
+    public void deveBuscarPorId(){
+        UUID uuid = UUID.randomUUID();
+        Usuario usuario = new Usuario();
+        usuario.setNome("Joao da Silva");
+        usuario.setEmail("joao@email.com");
+
+        when(usuarioRepository.findById(uuid)).thenReturn(Optional.of(usuario));
+
+        UsuarioResponseDTO usuarioResponseDTO = usuarioService.buscarId(uuid);
+        assertEquals("Joao da Silva",usuarioResponseDTO.getNome());
+        assertEquals("joao@email.com",usuarioResponseDTO.getEmail());
+
+    }
+
+    @Test
+    public void naoDeveBuscarPorId(){
+        UUID uuid = UUID.randomUUID();
+        assertThrows(UsuarioNaoEncontradoException.class,()->usuarioService.buscarId(uuid));
+    }
+
 }

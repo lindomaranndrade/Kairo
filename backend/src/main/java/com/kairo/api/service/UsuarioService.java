@@ -30,7 +30,7 @@ public class UsuarioService {
 
     public UsuarioResponseDTO cadastrar(UsuarioCadastroDTO usuarioCadastroDTO) {
     Usuario usuario = new Usuario();
-    usuario.setNome(usuarioCadastroDTO.getNome());
+    usuario.setNome(usuarioCadastroDTO.getNome().trim());
     String email = usuarioCadastroDTO.getEmail().trim().toLowerCase(Locale.ROOT);
     usuario.setEmail(email);
 
@@ -76,8 +76,9 @@ public class UsuarioService {
             throw new EmailJaCadastradoException("Email ja cadastrado");
         }
 
-        usuario.setNome(usuarioAtualizacaoDTO.getNome());
+        usuario.setNome(usuarioAtualizacaoDTO.getNome().trim());
         usuario.setEmail(usuarioAtualizacaoDTO.getEmail().trim().toLowerCase(Locale.ROOT));
+        usuarioRepository.flush();
         UsuarioResponseDTO usuarioResponseDTO =converterParaResponseDTO(usuario);
 
         return  usuarioResponseDTO;
@@ -112,6 +113,12 @@ public class UsuarioService {
             throw new UsuarioJaAtivoException("O usuário já esta ativado");
         }
         usuario.setAtivo(true);
+    }
+
+    public UsuarioResponseDTO buscarId(UUID uuid){
+        Usuario usuario = usuarioRepository.findById(uuid)
+                .orElseThrow(() -> new UsuarioNaoEncontradoException("Id não localizado"));
+        return converterParaResponseDTO(usuario);
     }
 
 }

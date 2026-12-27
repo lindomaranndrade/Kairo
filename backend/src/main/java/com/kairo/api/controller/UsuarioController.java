@@ -27,6 +27,11 @@ public class UsuarioController {
         return ResponseEntity.ok(usuarioService.listar());
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<UsuarioResponseDTO> buscarId(@PathVariable UUID id){
+        return ResponseEntity.ok(usuarioService.buscarId(id));
+    }
+
     @GetMapping("/inativos")
     public ResponseEntity<List<UsuarioResponseDTO>> listarInativos(){
         return ResponseEntity.ok(usuarioService.listarInativos());
@@ -45,6 +50,7 @@ public class UsuarioController {
     UsuarioResponseDTO usuarioResponseDTO = usuarioService.atualizar(id,usuarioAtualizacaoDTO);
     return ResponseEntity.ok(usuarioResponseDTO);
     }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> excluir(@PathVariable UUID id){
         usuarioService.excluir(id);

@@ -7,9 +7,12 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 @Entity
+@Table(name = "usuarios")
 @Getter
 public class Usuario {
     @Id
@@ -35,6 +38,14 @@ public class Usuario {
 
     @UpdateTimestamp
     private LocalDateTime dataAtualizacao;
+
+    @ManyToMany
+    @JoinTable(
+            name = "usuario_roles",
+            joinColumns = @JoinColumn(name = "usuario_id"),
+            inverseJoinColumns = @JoinColumn(name = "role_id")
+    )
+    private Set<Role> roles = new HashSet<>();
 
     public void atualizarSenhaHash(String senhaHash){
         this.senhaHash = senhaHash;

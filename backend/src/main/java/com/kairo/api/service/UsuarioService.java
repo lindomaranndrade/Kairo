@@ -41,8 +41,7 @@ public class UsuarioService {
     usuario.atualizarSenhaHash(passwordEncoder.encode(usuarioCadastroDTO.getSenha()));
     usuario = usuarioRepository.save(usuario);
 
-    UsuarioResponseDTO usuarioResponseDTO = converterParaResponseDTO(usuario);
-    return usuarioResponseDTO;
+        return converterParaResponseDTO(usuario);
     }
 
     public List<UsuarioResponseDTO> listar(){
@@ -79,9 +78,8 @@ public class UsuarioService {
         usuario.setNome(usuarioAtualizacaoDTO.getNome().trim());
         usuario.setEmail(usuarioAtualizacaoDTO.getEmail().trim().toLowerCase(Locale.ROOT));
         usuarioRepository.flush();
-        UsuarioResponseDTO usuarioResponseDTO =converterParaResponseDTO(usuario);
 
-        return  usuarioResponseDTO;
+        return converterParaResponseDTO(usuario);
     }
 
     private static UsuarioResponseDTO converterParaResponseDTO(Usuario usuario){

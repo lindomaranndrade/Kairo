@@ -22,7 +22,6 @@ public class Role {
     private String nome;
 
     @Setter
-    @Column(length = 255)
     private String descricao;
 
     @ManyToMany(mappedBy = "roles")

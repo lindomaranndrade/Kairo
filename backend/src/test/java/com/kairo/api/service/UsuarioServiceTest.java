@@ -31,16 +31,15 @@ public class UsuarioServiceTest {
     @Mock
     private UsuarioRepository usuarioRepository;
     private UsuarioService usuarioService;
-    private PasswordEncoder passwordEncoder;
 
     @BeforeEach
     void setUP(){
-        passwordEncoder = new BCryptPasswordEncoder();
+        PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         usuarioService = new UsuarioService(passwordEncoder, usuarioRepository);
     }
 
     @Test
-    void deveCadastrarUsuario(){
+    void deveCadastrarUsuarioComDadosValidos(){
         UsuarioCadastroDTO usuarioCadastroDTO = new UsuarioCadastroDTO();
         usuarioCadastroDTO.setNome("João");
         usuarioCadastroDTO.setEmail("teste@email.com");
@@ -58,7 +57,7 @@ public class UsuarioServiceTest {
     }
 
     @Test
-    void naoDeveCadastrarEmailJaExistente(){
+    void naoDeveCadastrarUsuarioComEmailJaExistente(){
         UsuarioCadastroDTO dto = new UsuarioCadastroDTO();
         dto.setNome("Maria");
         dto.setEmail("teste@email.com");
@@ -70,7 +69,7 @@ public class UsuarioServiceTest {
     }
 
     @Test
-    void deveExcluirUsuario(){
+    void deveInativarUsuario(){
         UUID id = UUID.randomUUID();
         Usuario usuario = new Usuario();
         usuario.setAtivo(true);
@@ -80,7 +79,7 @@ public class UsuarioServiceTest {
     }
 
     @Test
-    void naoDeveExcluirUsuario(){
+    void naoDeveInativarUsuarioJaInativo(){
         UUID id = UUID.randomUUID();
         Usuario usuario = new Usuario();
         usuario.setAtivo(false);
@@ -91,24 +90,25 @@ public class UsuarioServiceTest {
     }
 
     @Test
-    void naoDeveExcluirUsuarioNaoCadastrado(){
+    void naoDeveInativarUsuarioInexistente(){
         UUID id = UUID.randomUUID();
         when(usuarioRepository.findById(id)).thenReturn(Optional.empty());
         assertThrows(UsuarioNaoEncontradoException.class,()-> usuarioService.excluir(id));
     }
 
     @Test
-    void deveReativarUsuario(){
+    void deveReativarUsuarioInativo(){
         UUID id = UUID.randomUUID();
         Usuario usuario = new Usuario();
         usuario.setAtivo(false);
+
         when(usuarioRepository.findById(id)).thenReturn(Optional.of(usuario));
         usuarioService.reativar(id);
         assertTrue(usuario.isAtivo());
     }
 
     @Test
-    void naoDeveReativarUsuario(){
+    void naoDeveReativarUsuarioJaAtivo(){
         UUID id = UUID.randomUUID();
         Usuario usuario = new Usuario();
         usuario.setAtivo(true);
@@ -117,14 +117,14 @@ public class UsuarioServiceTest {
     }
 
     @Test
-    void naoDeveReativarUsuarioNaoCadastrado(){
+    void naoDeveReativarUsuarioInexistente(){
         UUID id = UUID.randomUUID();
         when(usuarioRepository.findById(id)).thenReturn(Optional.empty());
         assertThrows(UsuarioNaoEncontradoException.class,()-> usuarioService.reativar(id));
     }
 
     @Test
-    void deveAtualizarUsuario(){
+    void deveAtualizarUsuarioComDadosValidos(){
         UUID id = UUID.randomUUID();
         Usuario usuario = new Usuario();
         usuario.setNome("João");
@@ -144,7 +144,7 @@ public class UsuarioServiceTest {
     }
 
     @Test
-    void naoDeveAtualizarEmailJaCadastrado(){
+    void naoDeveAtualizarUsuarioComEmailJaCadastrado(){
         UUID id = UUID.randomUUID();
         Usuario usuario = new Usuario();
         usuario.setNome("João");
@@ -162,7 +162,7 @@ public class UsuarioServiceTest {
     }
 
     @Test
-    void naoDeveAtualizarUsuarioNaoEncontrado(){
+    void naoDeveAtualizarUsuarioInexistente(){
         UUID id = UUID.randomUUID();
         UsuarioAtualizacaoDTO usuarioAtualizacaoDTO = new UsuarioAtualizacaoDTO();
         when(usuarioRepository.findById(id)).thenReturn(Optional.empty());
@@ -220,7 +220,7 @@ public class UsuarioServiceTest {
     }
 
     @Test
-    public void deveBuscarPorId(){
+    public void deveBuscarUsuarioPorId(){
         UUID uuid = UUID.randomUUID();
         Usuario usuario = new Usuario();
         usuario.setNome("Joao da Silva");
@@ -235,7 +235,7 @@ public class UsuarioServiceTest {
     }
 
     @Test
-    public void naoDeveBuscarPorId(){
+    public void naoDeveBuscarUsuarioPorIdInexistente(){
         UUID uuid = UUID.randomUUID();
         assertThrows(UsuarioNaoEncontradoException.class,()->usuarioService.buscarId(uuid));
     }

@@ -3,13 +3,12 @@ package com.kairo.api.service;
 import com.kairo.api.dto.UsuarioAtualizacaoDTO;
 import com.kairo.api.dto.UsuarioCadastroDTO;
 import com.kairo.api.dto.UsuarioResponseDTO;
-import com.kairo.api.exception.EmailJaCadastradoException;
-import com.kairo.api.exception.UsuarioJaAtivoException;
-import com.kairo.api.exception.UsuarioJaInativoException;
-import com.kairo.api.exception.UsuarioNaoEncontradoException;
+import com.kairo.api.exception.*;
+import com.kairo.api.model.Role;
 import com.kairo.api.model.Usuario;
+import com.kairo.api.repository.RoleRepository;
 import com.kairo.api.repository.UsuarioRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -22,10 +21,12 @@ import java.util.UUID;
 public class UsuarioService {
     private final PasswordEncoder passwordEncoder;
     private final UsuarioRepository usuarioRepository;
+    private final RoleRepository roleRepository;
 
-    public UsuarioService(PasswordEncoder passwordEncoder, UsuarioRepository usuarioRepository){
+    public UsuarioService(PasswordEncoder passwordEncoder, UsuarioRepository usuarioRepository, RoleRepository roleRepository){
         this.passwordEncoder =  passwordEncoder;
         this.usuarioRepository = usuarioRepository;
+        this.roleRepository = roleRepository;
     }
 
     public UsuarioResponseDTO cadastrar(UsuarioCadastroDTO usuarioCadastroDTO) {
@@ -117,6 +118,26 @@ public class UsuarioService {
         Usuario usuario = usuarioRepository.findById(uuid)
                 .orElseThrow(() -> new UsuarioNaoEncontradoException("Id não localizado"));
         return converterParaResponseDTO(usuario);
+    }
+
+    @Transactional
+    public void atribuirRole(UUID usuarioId, UUID roleId){
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new UsuarioNaoEncontradoException("Id não localizado"));
+        Role role = roleRepository.findById(roleId)
+                .orElseThrow(()-> new RoleNaoEncontradaException("Id não localizado."));
+
+        usuario.adicionarRole(role);
+    }
+
+    @Transactional
+    public void removerRole(UUID usuarioId, UUID roleId){
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(()-> new UsuarioNaoEncontradoException("Id não localizado"));
+        Role role = roleRepository.findById(roleId)
+                .orElseThrow(()-> new RoleNaoEncontradaException("Id não localizado"));
+
+        usuario.removerRole(role);
     }
 
 }

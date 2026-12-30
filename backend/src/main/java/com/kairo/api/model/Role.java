@@ -28,6 +28,24 @@ public class Role {
     private Set<Usuario> usuarios = new HashSet<>();
 
     @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+
+        Role role = (Role) o;
+
+        return getId() != null && getId().equals(role.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
+
+    @Override
     public String toString() {
         return "Role{" +
                 "uuid=" + id +

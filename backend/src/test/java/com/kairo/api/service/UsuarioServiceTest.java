@@ -3,11 +3,10 @@ package com.kairo.api.service;
 import com.kairo.api.dto.UsuarioAtualizacaoDTO;
 import com.kairo.api.dto.UsuarioCadastroDTO;
 import com.kairo.api.dto.UsuarioResponseDTO;
-import com.kairo.api.exception.EmailJaCadastradoException;
-import com.kairo.api.exception.UsuarioJaAtivoException;
-import com.kairo.api.exception.UsuarioJaInativoException;
-import com.kairo.api.exception.UsuarioNaoEncontradoException;
+import com.kairo.api.exception.*;
+import com.kairo.api.model.Role;
 import com.kairo.api.model.Usuario;
+import com.kairo.api.repository.RoleRepository;
 import com.kairo.api.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,12 +30,21 @@ import static org.mockito.Mockito.*;
 public class UsuarioServiceTest {
     @Mock
     private UsuarioRepository usuarioRepository;
+
+    @Mock
+    private RoleRepository roleRepository;
+
     private UsuarioService usuarioService;
 
     @BeforeEach
-    void setUP(){
+    void setUp(){
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-        usuarioService = new UsuarioService(passwordEncoder, usuarioRepository);
+
+        usuarioService = new UsuarioService(
+                passwordEncoder,
+                usuarioRepository,
+                roleRepository
+        );
     }
 
 
@@ -207,7 +215,7 @@ public class UsuarioServiceTest {
         usuarios.add(usuario2);
 
         when(usuarioRepository.findAllByAtivoTrue()).thenReturn(usuarios);
-        List<UsuarioResponseDTO> usuarioResponseDTOList = new ArrayList<>();
+        List<UsuarioResponseDTO> usuarioResponseDTOList;
         usuarioResponseDTOList = usuarioService.listar();
         assertEquals(2,usuarioResponseDTOList.size());
         assertEquals("João", usuarioResponseDTOList.get(0).getNome());
@@ -259,6 +267,164 @@ public class UsuarioServiceTest {
     public void naoDeveBuscarUsuarioPorIdInexistente(){
         UUID uuid = UUID.randomUUID();
         assertThrows(UsuarioNaoEncontradoException.class,()->usuarioService.buscarId(uuid));
+    }
+
+    @Test
+    void deveAtribuirRoleAoUsuario() {
+        UUID usuarioId = UUID.randomUUID();
+        Usuario usuario = new Usuario();
+        usuario.setNome("João");
+        usuario.setEmail("teste@email.com");
+
+        UUID roleId = UUID.randomUUID();
+        Role role = new Role();
+        role.setNome("ADMIN");
+        role.setDescricao("Administrador do sistema");
+
+        when(usuarioRepository.findById(usuarioId))
+                .thenReturn(Optional.of(usuario));
+
+        when(roleRepository.findById(roleId))
+                .thenReturn(Optional.of(role));
+
+        usuarioService.atribuirRole(usuarioId, roleId);
+
+        assertTrue(usuario.getRoles().contains(role));
+        assertTrue(role.getUsuarios().contains(usuario));
+
+        verify(usuarioRepository).findById(usuarioId);
+        verify(roleRepository).findById(roleId);
+    }
+
+    @Test
+    void naoDeveAtribuirRoleQuandoUsuarioNaoExistir() {
+        UUID usuarioId = UUID.randomUUID();
+        UUID roleId = UUID.randomUUID();
+
+        assertThrows(
+                UsuarioNaoEncontradoException.class,
+                ()-> usuarioService.atribuirRole(usuarioId, roleId)
+        );
+        verify(usuarioRepository).findById(usuarioId);
+        verifyNoInteractions(roleRepository);
+    }
+
+    @Test
+    void naoDeveAtribuirRoleQuandoRoleNaoExistir() {
+        UUID usuarioId = UUID.randomUUID();
+        UUID roleId = UUID.randomUUID();
+        Usuario usuario = new Usuario();
+
+        usuario.setNome("João");
+        usuario.setEmail("teste@email.com");
+
+        when(usuarioRepository.findById(usuarioId)).thenReturn(Optional.of(usuario));
+        assertThrows(RoleNaoEncontradaException.class,
+                ()-> usuarioService.atribuirRole(usuarioId, roleId)
+        );
+
+        verify(usuarioRepository).findById(usuarioId);
+        verify(roleRepository).findById(roleId);
+        assertTrue(usuario.getRoles().isEmpty());
+    }
+
+    @Test
+    void naoDeveDuplicarRoleJaAtribuidaAoUsuario() {
+        UUID usuarioId = UUID.randomUUID();
+        Usuario usuario = new Usuario();
+        usuario.setNome("João");
+        usuario.setEmail("teste@email.com");
+
+        UUID roleId = UUID.randomUUID();
+        Role role = new Role();
+        role.setNome("ADMIN");
+        role.setDescricao("Administrador do sistema");
+
+        when(usuarioRepository.findById(usuarioId))
+                .thenReturn(Optional.of(usuario));
+
+        when(roleRepository.findById(roleId))
+                .thenReturn(Optional.of(role));
+
+        usuarioService.atribuirRole(usuarioId, roleId);
+        usuarioService.atribuirRole(usuarioId, roleId);
+
+        assertEquals(1, usuario.getRoles().size());
+        assertEquals(1, role.getUsuarios().size());
+
+        verify(usuarioRepository, times(2)).findById(usuarioId);
+        verify(roleRepository, times(2)).findById(roleId);
+    }
+
+    @Test
+    void deveRemoverRoleDoUsuario() {
+        UUID usuarioId = UUID.randomUUID();
+        Usuario usuario = new Usuario();
+        usuario.setNome("João");
+        usuario.setEmail("teste@email.com");
+
+        UUID roleId = UUID.randomUUID();
+        Role role = new Role();
+        role.setNome("ADMIN");
+        role.setDescricao("Administrador do sistema");
+
+        // Primeiro associamos a role ao usuário
+        usuario.adicionarRole(role);
+
+        when(usuarioRepository.findById(usuarioId))
+                .thenReturn(Optional.of(usuario));
+
+        when(roleRepository.findById(roleId))
+                .thenReturn(Optional.of(role));
+
+        // Executamos a remoção
+        usuarioService.removerRole(usuarioId, roleId);
+
+        // Verificamos os dois lados do relacionamento
+        assertTrue(usuario.getRoles().isEmpty());
+        assertTrue(role.getUsuarios().isEmpty());
+
+        verify(usuarioRepository).findById(usuarioId);
+        verify(roleRepository).findById(roleId);
+    }
+
+    @Test
+    void naoDeveAlterarRolesQuandoUsuarioNaoPossuirRoleSolicitada() {
+        UUID usuarioId = UUID.randomUUID();
+        UUID gerenteId = UUID.randomUUID();
+
+        Usuario usuario = new Usuario();
+        usuario.setNome("João");
+        usuario.setEmail("teste@email.com");
+
+        Role admin = new Role();
+        admin.setNome("ADMIN");
+
+        Role user = new Role();
+        user.setNome("USER");
+
+        Role gerente = new Role();
+        gerente.setNome("GERENTE");
+
+        usuario.adicionarRole(admin);
+        usuario.adicionarRole(user);
+
+        when(usuarioRepository.findById(usuarioId))
+                .thenReturn(Optional.of(usuario));
+
+        when(roleRepository.findById(gerenteId))
+                .thenReturn(Optional.of(gerente));
+
+        usuarioService.removerRole(usuarioId, gerenteId);
+
+        assertEquals(2, usuario.getRoles().size());
+        assertTrue(usuario.getRoles().contains(admin));
+        assertTrue(usuario.getRoles().contains(user));
+
+        assertFalse(gerente.getUsuarios().contains(usuario));
+
+        verify(usuarioRepository).findById(usuarioId);
+        verify(roleRepository).findById(gerenteId);
     }
 
 }

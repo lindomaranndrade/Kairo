@@ -48,8 +48,38 @@ public class Usuario {
     )
     private Set<Role> roles = new HashSet<>();
 
+    public void adicionarRole(Role role){
+        if(this.roles.add(role)){
+            role.getUsuarios().add(this);
+        }
+    }
+
+    public void removerRole(Role role){
+        if (this.roles.remove(role)) {
+            role.getUsuarios().remove(this);
+        }
+    }
+
     public void atualizarSenhaHash(String senhaHash){
         this.senhaHash = senhaHash;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+
+        Usuario usuario = (Usuario) o;
+
+        return getId() != null && getId().equals(usuario.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
     }
 
     @Override

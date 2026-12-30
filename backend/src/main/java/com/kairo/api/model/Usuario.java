@@ -27,7 +27,7 @@ public class Usuario {
     @Column(nullable = false, length = 254, unique = true)
     private String email;
 
-    @Column(nullable = false, length = 255)
+    @Column(nullable = false)
     private String senhaHash;
 
     @Setter
@@ -39,6 +39,7 @@ public class Usuario {
     @UpdateTimestamp
     private LocalDateTime dataAtualizacao;
 
+    // table intermediaria do NXN
     @ManyToMany
     @JoinTable(
             name = "usuario_roles",

@@ -12,6 +12,7 @@ import com.kairo.api.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -38,23 +39,43 @@ public class UsuarioServiceTest {
         usuarioService = new UsuarioService(passwordEncoder, usuarioRepository);
     }
 
+
     @Test
     void deveCadastrarUsuarioComDadosValidos(){
+
         UsuarioCadastroDTO usuarioCadastroDTO = new UsuarioCadastroDTO();
         usuarioCadastroDTO.setNome("João");
         usuarioCadastroDTO.setEmail("teste@email.com");
         usuarioCadastroDTO.setSenha("123456");
 
-        when(usuarioRepository.existsByEmail("teste@email.com")).thenReturn(false);
+        when(usuarioRepository.existsByEmail("teste@email.com"))
+                .thenReturn(false);
+
         when(usuarioRepository.save(any(Usuario.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         UsuarioResponseDTO resposta = usuarioService.cadastrar(usuarioCadastroDTO);
+
         assertNotNull(resposta);
         assertEquals("João", resposta.getNome());
         assertEquals("teste@email.com", resposta.getEmail());
         assertTrue(resposta.isAtivo());
+
+        // Verifica se a senha foi armazenada com hash
+        ArgumentCaptor<Usuario> captor = ArgumentCaptor.forClass(Usuario.class);
+
+        verify(usuarioRepository).save(captor.capture());
+
+        Usuario usuarioSalvo = captor.getValue();
+
+        assertNotEquals("123456", usuarioSalvo.getSenhaHash());
+
+        assertTrue(
+                new BCryptPasswordEncoder()
+                        .matches("123456", usuarioSalvo.getSenhaHash())
+        );
     }
+
 
     @Test
     void naoDeveCadastrarUsuarioComEmailJaExistente(){

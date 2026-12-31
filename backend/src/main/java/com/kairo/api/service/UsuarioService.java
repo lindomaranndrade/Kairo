@@ -1,5 +1,6 @@
 package com.kairo.api.service;
 
+import com.kairo.api.dto.RoleResponseDTO;
 import com.kairo.api.dto.UsuarioAtualizacaoDTO;
 import com.kairo.api.dto.UsuarioCadastroDTO;
 import com.kairo.api.dto.UsuarioResponseDTO;
@@ -12,10 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -38,13 +36,18 @@ public class UsuarioService {
     usuario.setEmail(email);
 
     if(usuarioRepository.existsByEmail(usuario.getEmail())){
-        throw new EmailJaCadastradoException("O e-mail informado já está cadastrado.");
+           throw new EmailJaCadastradoException("O e-mail informado já está cadastrado.");
     }
+
+    Role role = roleRepository.findByNome("USER")
+               .orElseThrow(() -> new RoleNaoEncontradaException("Role USER não encontrada."));
+
+    usuario.adicionarRole(role);
 
     usuario.atualizarSenhaHash(passwordEncoder.encode(usuarioCadastroDTO.getSenha()));
     usuario = usuarioRepository.save(usuario);
 
-        return converterParaResponseDTO(usuario);
+    return converterParaResponseDTO(usuario);
     }
 
     @Transactional(readOnly = true)
@@ -150,6 +153,22 @@ public class UsuarioService {
                 .orElseThrow(()-> new RoleNaoEncontradaException("Id não localizado"));
 
         usuario.removerRole(role);
+    }
+
+
+    @Transactional(readOnly = true)
+    public Set<RoleResponseDTO> listarRoles(UUID usuarioId){
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(()-> new UsuarioNaoEncontradoException("Id não localizado"));
+        return usuario.getRoles()
+                .stream()
+                .map(role -> new RoleResponseDTO(
+                        role.getId(),
+                        role.getNome(),
+                        role.getDescricao(),
+                        role.getAtivo()
+                ))
+                .collect(Collectors.toSet());
     }
 
 }

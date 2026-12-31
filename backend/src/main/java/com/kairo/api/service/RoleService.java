@@ -11,10 +11,7 @@ import com.kairo.api.repository.RoleRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class RoleService {
@@ -50,7 +47,21 @@ public class RoleService {
         return new RoleResponseDTO(
                 roleSalva.getId(),
                 roleSalva.getNome(),
-                roleSalva.getDescricao()
+                roleSalva.getDescricao(),
+                roleSalva.getAtivo()
+        );
+    }
+    @Transactional
+    public RoleResponseDTO inativarRole(UUID roleId){
+        Role role = roleRepository.findById(roleId).orElseThrow(
+                ()->new RoleNaoEncontradaException("Role não localizada")
+        );
+        role.setAtivo(false);
+        return new RoleResponseDTO(
+                role.getId(),
+                role.getNome(),
+                role.getDescricao(),
+                role.getAtivo()
         );
     }
 
@@ -82,7 +93,8 @@ public class RoleService {
         return new RoleResponseDTO(
                 role.getId(),
                 role.getNome(),
-                role.getDescricao()
+                role.getDescricao(),
+                role.getAtivo()
         );
     }
 
@@ -92,7 +104,7 @@ public class RoleService {
         List<RoleResponseDTO> resposta = new ArrayList<>();
 
         for(Role role : roles){
-            RoleResponseDTO roleResponseDTO = new RoleResponseDTO(role.getId(),role.getNome(),role.getDescricao());
+            RoleResponseDTO roleResponseDTO = new RoleResponseDTO(role.getId(),role.getNome(),role.getDescricao(),role.getAtivo());
             resposta.add(roleResponseDTO);
         }
         return resposta;

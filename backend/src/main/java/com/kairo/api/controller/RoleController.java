@@ -41,6 +41,13 @@ public class RoleController {
         return ResponseEntity.ok(roleResponseDTO);
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<RoleResponseDTO> inativar(
+            @PathVariable UUID id){
+        RoleResponseDTO roleResponseDTO = roleService.inativarRole(id);
+        return  ResponseEntity.ok(roleResponseDTO);
+    }
+
     @GetMapping
     public ResponseEntity<List<RoleResponseDTO>> listar(){
         return ResponseEntity.ok(roleService.listar());

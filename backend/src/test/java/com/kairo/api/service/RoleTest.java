@@ -61,4 +61,5 @@ public class RoleTest {
 
         assertEquals(hashAntes, hashDepois);
     }
+
 }

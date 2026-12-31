@@ -335,5 +335,55 @@ public class RoleServiceTest {
         verify(roleRepository).findAll();
     }
 
+    @Test
+    void deveInativarRoleAtiva() throws Exception{
+        UUID id = UUID.randomUUID();
+        Role role = new Role();
+        role.setNome("Teste");
+        role.setDescricao("Role teste");
+
+        when(roleRepository.findById(id)).thenReturn(Optional.of(role));
+        RoleResponseDTO roleResponseDTO = roleService.inativarRole(id);
+
+        assertFalse(role.getAtivo());
+
+        assertEquals("Teste", roleResponseDTO.nome());
+        assertFalse(roleResponseDTO.ativo());
+
+        verify(roleRepository).findById(id);
+    }
+
+    @Test
+    void naoDeveInativarRoleInexistente() throws Exception{
+        UUID id = UUID.randomUUID();
+        when(roleRepository.findById(id)).thenReturn(Optional.empty());
+
+        assertThrows(
+                RoleNaoEncontradaException.class,
+                ()-> roleService.inativarRole(id)
+        );
+
+        verify(roleRepository).findById(id);
+        verify(roleRepository, never()).save(any(Role.class));
+    }
+
+    @Test
+    void devePermitirInativarRoleJaInativa() throws Exception{
+        UUID id = UUID.randomUUID();
+        Role role = new Role();
+        role.setNome("Teste");
+        role.setDescricao("Role teste");
+        role.setAtivo(false);
+
+        when(roleRepository.findById(id)).thenReturn(Optional.of(role));
+        RoleResponseDTO roleResponseDTO = roleService.inativarRole(id);
+
+        assertFalse(role.getAtivo());
+
+        assertEquals("Teste", roleResponseDTO.nome());
+        assertFalse(roleResponseDTO.ativo());
+
+        verify(roleRepository).findById(id);
+    }
 
 }

@@ -59,8 +59,14 @@ public class UsuarioServiceTest {
         when(usuarioRepository.existsByEmail("teste@email.com"))
                 .thenReturn(false);
 
+
         when(usuarioRepository.save(any(Usuario.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Role role = new Role();
+        role.setNome("USER");
+        when(roleRepository.findByNome("USER"))
+                .thenReturn(Optional.of(role));
 
         UsuarioResponseDTO resposta = usuarioService.cadastrar(usuarioCadastroDTO);
 

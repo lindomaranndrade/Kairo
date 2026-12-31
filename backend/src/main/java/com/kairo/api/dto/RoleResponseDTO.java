@@ -5,6 +5,7 @@ import java.util.UUID;
 public record RoleResponseDTO(
         UUID id,
         String nome,
-        String descricao
+        String descricao,
+        Boolean ativo
 ) {
 }

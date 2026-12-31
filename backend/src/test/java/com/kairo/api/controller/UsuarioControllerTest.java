@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.MvcResult;
 
 import java.util.UUID;
 
+import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -41,13 +42,14 @@ public class UsuarioControllerTest {
         MvcResult resultado = mockMvc.perform(post("/usuarios")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                        {
-                            "nome": "Teste",
-                            "email": "%s",
-                            "senha": "12345678"
-                        }
-                        """.formatted(usuarioEmail)))
+                    {
+                        "nome": "Teste",
+                        "email": "%s",
+                        "senha": "12345678"
+                    }
+                    """.formatted(usuarioEmail)))
                 .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.roles", hasItem("USER")))
                 .andReturn();
 
         String resposta = resultado.getResponse().getContentAsString();

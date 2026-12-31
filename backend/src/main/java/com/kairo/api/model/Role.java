@@ -24,6 +24,9 @@ public class Role {
     @Setter
     private String descricao;
 
+    @Setter
+    private Boolean ativo = true;
+
     @ManyToMany(mappedBy = "roles")
     private Set<Usuario> usuarios = new HashSet<>();
 
@@ -48,9 +51,10 @@ public class Role {
     @Override
     public String toString() {
         return "Role{" +
-                "uuid=" + id +
+                "id=" + id +
                 ", nome='" + nome + '\'' +
                 ", descricao='" + descricao + '\'' +
+                ", ativo=" + ativo +
                 '}';
     }
 }

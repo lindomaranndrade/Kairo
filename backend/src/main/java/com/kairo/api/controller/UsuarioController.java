@@ -1,5 +1,6 @@
 package com.kairo.api.controller;
 
+import com.kairo.api.dto.RoleResponseDTO;
 import com.kairo.api.dto.UsuarioAtualizacaoDTO;
 import com.kairo.api.dto.UsuarioCadastroDTO;
 import com.kairo.api.dto.UsuarioResponseDTO;
@@ -10,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @RestController
@@ -62,5 +64,30 @@ public class UsuarioController {
         usuarioService.reativar(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PutMapping("/{usuarioId}/roles/{roleId}")
+    public ResponseEntity<Void> atribuirRole(
+            @PathVariable UUID usuarioId,
+            @PathVariable UUID roleId){
+        usuarioService.atribuirRole(usuarioId,roleId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{usuarioId}/roles/{roleId}")
+    public ResponseEntity<Void> removerRole(
+            @PathVariable UUID usuarioId,
+            @PathVariable UUID roleId){
+        usuarioService.removerRole(usuarioId,roleId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{usuarioId}/roles")
+    public ResponseEntity<Set<RoleResponseDTO>> listarRoles(
+            @PathVariable UUID usuarioId){
+        usuarioService.listarRoles(usuarioId);
+        Set<RoleResponseDTO> roles = usuarioService.listarRoles(usuarioId);
+        return ResponseEntity.ok(roles);
+    }
+
 
 }

@@ -27,20 +27,26 @@ public class UsuarioControllerTest {
     private MockMvc mockMvc;
 
     private static UUID usuarioId;
+    private static String usuarioEmail;
+
+    // ======================================
+    // TESTES DE INTEGRAÇÃO
+    // ======================================
 
     @Test
     @Order(1)
-    void deveCadastrarUsuario() throws Exception{
+    void deveCadastrarUsuario() throws Exception {
+        usuarioEmail = "teste-" + UUID.randomUUID() + "@email.com";
 
-       MvcResult resultado = mockMvc.perform(post("/usuarios")
+        MvcResult resultado = mockMvc.perform(post("/usuarios")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                {
-                    "nome": "João",
-                    "email": "joao@email.com",
-                    "senha": "12345678"
-                }
-                """))
+                        {
+                            "nome": "Teste",
+                            "email": "%s",
+                            "senha": "12345678"
+                        }
+                        """.formatted(usuarioEmail)))
                 .andExpect(status().isCreated())
                 .andReturn();
 
@@ -57,8 +63,8 @@ public class UsuarioControllerTest {
 
         mockMvc.perform(get("/usuarios/{id}",usuarioId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.nome").value("João"))
-                .andExpect(jsonPath("$.email").value("joao@email.com"));
+                .andExpect(jsonPath("$.nome").value("Teste"))
+                .andExpect(jsonPath("$.email").value(usuarioEmail));
     }
 
     @Test
@@ -104,18 +110,19 @@ public class UsuarioControllerTest {
     @Test
     @Order(7)
     void deveAtualizarUsuario() throws Exception {
+        usuarioEmail = "atualizado-" + UUID.randomUUID() + "@email.com";
 
         mockMvc.perform(put("/usuarios/{id}", usuarioId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                            {
-                                "nome": "Lindomar Atualizado",
-                                "email": "lindomar.atualizado@email.com"
-                            }
-                            """))
+                        {
+                            "nome": "Teste Atualizado",
+                            "email": "%s"
+                        }
+                        """.formatted(usuarioEmail)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.nome").value("Lindomar Atualizado"))
-                .andExpect(jsonPath("$.email").value("lindomar.atualizado@email.com"));
+                .andExpect(jsonPath("$.nome").value("Teste Atualizado"))
+                .andExpect(jsonPath("$.email").value(usuarioEmail));
     }
 
     @Test
@@ -130,5 +137,97 @@ public class UsuarioControllerTest {
                 .andExpect(jsonPath("$.ativo").value(true));
     }
 
+    // ======================================
+    // TESTES DE ERRO
+    // ======================================
+    @Test
+    void naoDeveCadastrarUsuarioComEmailInvalido() throws Exception {
+        mockMvc.perform(post("/usuarios")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                {
+                    "nome": "João",
+                    "email": "joaoemail/com",
+                    "senha": "12345678"
+                }
+                """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void naoDeveCadastrarUsuarioComEmailDuplicado() throws Exception{
+        String email = "teste-" + UUID.randomUUID() + "@email.com";
+        mockMvc.perform(post("/usuarios")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                {
+                    "nome": "João",
+                    "email": "%s",
+                    "senha": "12345678"
+                }
+                """.formatted(email)))
+                .andExpect(status().isCreated());
+
+        // Tentativa de cadastro duplicado
+        mockMvc.perform(post("/usuarios")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                {
+                    "nome": "Outro João",
+                    "email": "%s",
+                    "senha": "12345678"
+                }
+                """.formatted(email)))
+                .andExpect(status().isConflict());
+
+    }
+
+    @Test
+    void naoDeveAtualizarUsuarioInexistente() throws Exception {
+        UUID usuarioId = UUID.randomUUID();
+
+        mockMvc.perform(put("/usuarios/{id}", usuarioId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                {
+                    "nome": "Outro João",
+                    "email": "outro@email.com"
+                }
+                """))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void naoDeveInativarUsuarioJaInativo() throws Exception {
+        String email = "teste-" + UUID.randomUUID() + "@email.com";
+
+        // Cadastra o usuário
+        MvcResult resultado = mockMvc.perform(post("/usuarios")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {
+                            "nome": "João",
+                            "email": "%s",
+                            "senha": "12345678"
+                        }
+                        """.formatted(email)))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        // Captura o ID retornado pela API
+        String resposta = resultado.getResponse().getContentAsString();
+
+        UUID usuarioId = UUID.fromString(
+                JsonPath.read(resposta, "$.id")
+        );
+
+        // Primeira tentativa: deve inativar com sucesso
+        mockMvc.perform(delete("/usuarios/{id}", usuarioId))
+                .andExpect(status().isNoContent());
+
+        // Segunda tentativa: usuário já está inativo
+        mockMvc.perform(delete("/usuarios/{id}", usuarioId))
+                .andExpect(status().isConflict());
+    }
 
 }

@@ -22,10 +22,11 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST,"/usuarios","/roles").permitAll()
-                        .requestMatchers(HttpMethod.PATCH,"/roles/**").permitAll()
-                        .requestMatchers(HttpMethod.GET,"/roles/**").permitAll()
-                        .anyRequest().authenticated()
+                          .anyRequest().permitAll()
+                    //    .requestMatchers(HttpMethod.POST,"/usuarios**","/roles").permitAll()
+                     //   .requestMatchers(HttpMethod.PATCH,"/roles/**").permitAll()
+                     //   .requestMatchers(HttpMethod.GET,"/roles/**").permitAll()
+                     //   .anyRequest().authenticated()
                 )
                 .httpBasic(Customizer.withDefaults());
         return http.build();

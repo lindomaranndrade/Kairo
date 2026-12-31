@@ -427,4 +427,37 @@ public class UsuarioServiceTest {
         verify(roleRepository).findById(gerenteId);
     }
 
+    @Test
+    void deveRetornarUsuarioComSuasRoles() {
+        UUID usuarioId = UUID.randomUUID();
+
+        Usuario usuario = new Usuario();
+        usuario.setNome("João");
+        usuario.setEmail("teste@email.com");
+
+        Role admin = new Role();
+        admin.setNome("ADMIN");
+        admin.setDescricao("Administrador do sistema");
+
+        Role user = new Role();
+        user.setNome("USER");
+        user.setDescricao("Usuário comum");
+
+        usuario.adicionarRole(admin);
+        usuario.adicionarRole(user);
+
+        when(usuarioRepository.findById(usuarioId))
+                .thenReturn(Optional.of(usuario));
+
+        UsuarioResponseDTO resposta = usuarioService.buscarId(usuarioId);
+
+        assertNotNull(resposta);
+        assertEquals("João", resposta.getNome());
+        assertEquals(2, resposta.getRoles().size());
+
+        assertTrue(resposta.getRoles().contains("ADMIN"));
+        assertTrue(resposta.getRoles().contains("USER"));
+
+        verify(usuarioRepository).findById(usuarioId);
+    }
 }

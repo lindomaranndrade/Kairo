@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class UsuarioService {
@@ -29,6 +30,7 @@ public class UsuarioService {
         this.roleRepository = roleRepository;
     }
 
+    @Transactional
     public UsuarioResponseDTO cadastrar(UsuarioCadastroDTO usuarioCadastroDTO) {
     Usuario usuario = new Usuario();
     usuario.setNome(usuarioCadastroDTO.getNome().trim());
@@ -45,6 +47,7 @@ public class UsuarioService {
         return converterParaResponseDTO(usuario);
     }
 
+    @Transactional(readOnly = true)
     public List<UsuarioResponseDTO> listar(){
         List<Usuario> usuarios = usuarioRepository.findAllByAtivoTrue();
         List<UsuarioResponseDTO> usuarioResponseDTOList = new ArrayList<>();
@@ -54,6 +57,7 @@ public class UsuarioService {
         return usuarioResponseDTOList;
     }
 
+    @Transactional(readOnly = true)
     public List<UsuarioResponseDTO> listarInativos(){
         List<Usuario> usuarios = usuarioRepository.findAllByAtivoIsFalse();
         List<UsuarioResponseDTO> usuarioResponseDTOList = new ArrayList<>();
@@ -91,6 +95,13 @@ public class UsuarioService {
         usuarioResponseDTO.setAtivo(usuario.isAtivo());
         usuarioResponseDTO.setDataCriacao(usuario.getDataCriacao());
         usuarioResponseDTO.setDataAtualizacao(usuario.getDataAtualizacao());
+        usuarioResponseDTO.setRoles(
+                usuario.getRoles()
+                        .stream()
+                        .map(Role::getNome)
+                        .collect(Collectors.toSet())
+        );
+
         return usuarioResponseDTO;
     }
 
@@ -114,6 +125,7 @@ public class UsuarioService {
         usuario.setAtivo(true);
     }
 
+    @Transactional(readOnly = true)
     public UsuarioResponseDTO buscarId(UUID uuid){
         Usuario usuario = usuarioRepository.findById(uuid)
                 .orElseThrow(() -> new UsuarioNaoEncontradoException("Id não localizado"));

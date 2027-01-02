@@ -83,18 +83,18 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ProblemDetail> tratarJsonInvalido(
+    public ResponseEntity<ProblemDetail> tratarCorpoDaRequisicaoInvalido(
             HttpMessageNotReadableException exception){
         ProblemDetail problemDetail = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
-        problemDetail.setDetail("O corpo da requisição contém Json inválido.");
+        problemDetail.setDetail("O corpo da requisição contém JSon inválido.");
         return ResponseEntity.status(problemDetail.getStatus()).body(problemDetail);
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<ProblemDetail> tratarParametroInvalido(
+    public ResponseEntity<ProblemDetail> tratarTipoDeParametroInvalido(
             MethodArgumentTypeMismatchException exception){
         ProblemDetail problemDetail = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
-        problemDetail.setDetail("O indetificador informado é inválido");
+        problemDetail.setDetail("O indetificador informado é inválido.");
         return ResponseEntity.status(problemDetail.getStatus()).body(problemDetail);
     }
 

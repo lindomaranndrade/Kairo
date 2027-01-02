@@ -51,7 +51,7 @@ public class UsuarioService {
     }
 
     @Transactional(readOnly = true)
-    public List<UsuarioResponseDTO> listar(){
+    public List<UsuarioResponseDTO> listarAtivos(){
         List<Usuario> usuarios = usuarioRepository.findAllByAtivoTrue();
         List<UsuarioResponseDTO> usuarioResponseDTOList = new ArrayList<>();
         for(Usuario usuario : usuarios){

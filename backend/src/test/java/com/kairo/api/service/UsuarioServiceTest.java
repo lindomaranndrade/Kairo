@@ -222,7 +222,7 @@ public class UsuarioServiceTest {
 
         when(usuarioRepository.findAllByAtivoTrue()).thenReturn(usuarios);
         List<UsuarioResponseDTO> usuarioResponseDTOList;
-        usuarioResponseDTOList = usuarioService.listar();
+        usuarioResponseDTOList = usuarioService.listarAtivos();
         assertEquals(2,usuarioResponseDTOList.size());
         assertEquals("João", usuarioResponseDTOList.get(0).getNome());
         assertEquals("Maria", usuarioResponseDTOList.get(1).getNome());

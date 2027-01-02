@@ -24,13 +24,13 @@ public class UsuarioController {
     }
 
     @GetMapping
-    public ResponseEntity<List<UsuarioResponseDTO>> listar(){
+    public ResponseEntity<List<UsuarioResponseDTO>> listarAtivos(){
 
-        return ResponseEntity.ok(usuarioService.listar());
+        return ResponseEntity.ok(usuarioService.listarAtivos());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<UsuarioResponseDTO> buscarId(@PathVariable UUID id){
+    public ResponseEntity<UsuarioResponseDTO> buscarPorId(@PathVariable UUID id){
         return ResponseEntity.ok(usuarioService.buscarId(id));
     }
 
@@ -41,7 +41,9 @@ public class UsuarioController {
 
     @PostMapping
     public ResponseEntity<UsuarioResponseDTO> cadastrar(@Valid @RequestBody UsuarioCadastroDTO usuarioCadastroDTO){
+
         UsuarioResponseDTO usuarioResponseDTO = usuarioService.cadastrar(usuarioCadastroDTO);
+
         return ResponseEntity.status(HttpStatus.CREATED).body(usuarioResponseDTO);
     }
 
@@ -49,19 +51,25 @@ public class UsuarioController {
     public ResponseEntity<UsuarioResponseDTO> atualizar(
             @PathVariable UUID id,
             @Valid @RequestBody UsuarioAtualizacaoDTO usuarioAtualizacaoDTO){
+
     UsuarioResponseDTO usuarioResponseDTO = usuarioService.atualizar(id,usuarioAtualizacaoDTO);
+
     return ResponseEntity.ok(usuarioResponseDTO);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> excluir(@PathVariable UUID id){
+    public ResponseEntity<Void> desativar(@PathVariable UUID id){
+
         usuarioService.excluir(id);
+
         return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/{id}/reativar")
     public ResponseEntity<Void> reativar(@PathVariable UUID id){
+
         usuarioService.reativar(id);
+
         return ResponseEntity.noContent().build();
     }
 
@@ -69,7 +77,9 @@ public class UsuarioController {
     public ResponseEntity<Void> atribuirRole(
             @PathVariable UUID usuarioId,
             @PathVariable UUID roleId){
+
         usuarioService.atribuirRole(usuarioId,roleId);
+
         return ResponseEntity.noContent().build();
     }
 
@@ -77,15 +87,18 @@ public class UsuarioController {
     public ResponseEntity<Void> removerRole(
             @PathVariable UUID usuarioId,
             @PathVariable UUID roleId){
+
         usuarioService.removerRole(usuarioId,roleId);
+
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{usuarioId}/roles")
-    public ResponseEntity<Set<RoleResponseDTO>> listarRoles(
+    public ResponseEntity<Set<RoleResponseDTO>> listarRolesDoUsuario(
             @PathVariable UUID usuarioId){
-        usuarioService.listarRoles(usuarioId);
+
         Set<RoleResponseDTO> roles = usuarioService.listarRoles(usuarioId);
+
         return ResponseEntity.ok(roles);
     }
 
